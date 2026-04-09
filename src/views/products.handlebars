@@ -1,0 +1,19 @@
+<h1>Productos</h1>
+
+{{#each products}}
+  <div>
+    <h2>{{this.title}}</h2>
+    <p>Precio: {{this.price}}</p>
+    <a href="/products/{{this._id}}">Ver detalle</a>
+  </div>
+{{/each}}
+
+<br>
+
+{{#if prevLink}}
+  <a href="{{prevLink}}">Anterior</a>
+{{/if}}
+
+{{#if nextLink}}
+  <a href="{{nextLink}}">Siguiente</a>
+{{/if}}
