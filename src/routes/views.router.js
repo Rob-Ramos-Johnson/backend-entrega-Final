@@ -1,27 +1,45 @@
 import { Router } from 'express';
 import Product from '../models/product.model.js';
-import { getCart } from '../controllers/carts.controller.js';
+import Cart from '../models/cart.model.js';
 
 const router = Router();
 
-// vista productos con paginación
+// 📦 Productos con paginación
 router.get('/products', async (req, res) => {
-  const result = await Product.paginate({}, { limit: 10, page: 1, lean: true });
+  const { page = 1, limit = 10 } = req.query;
+
+  const result = await Product.paginate(
+    {},
+    { page, limit, lean: true }
+  );
 
   res.render('products', {
     products: result.docs,
-    prevLink: result.hasPrevPage ? `/products?page=${result.prevPage}` : null,
-    nextLink: result.hasNextPage ? `/products?page=${result.nextPage}` : null
+    prevLink: result.hasPrevPage
+      ? `/products?page=${result.prevPage}&limit=${limit}`
+      : null,
+    nextLink: result.hasNextPage
+      ? `/products?page=${result.nextPage}&limit=${limit}`
+      : null
   });
 });
 
-// detalle producto
+// 🔍 Detalle producto
 router.get('/products/:pid', async (req, res) => {
   const product = await Product.findById(req.params.pid).lean();
+
+  if (!product) return res.send("Producto no encontrado");
+
   res.render('productDetail', { product });
 });
 
-// carrito
-router.get('/carts/:cid', getCart);
+// 🛒 Vista carrito (populate)
+router.get('/carts/:cid', async (req, res) => {
+  const cart = await Cart.findById(req.params.cid)
+    .populate('products.product')
+    .lean();
+
+  res.render('cart', { cart });
+});
 
 export default router;

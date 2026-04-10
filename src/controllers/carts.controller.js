@@ -1,58 +1,56 @@
 import Cart from '../models/cart.model.js';
 
-// obtener carrito con populate
-export const getCart = async (req, res) => {
-  const cart = await Cart.findById(req.params.cid)
-    .populate('products.product')
-    .lean();
-
-  res.render('cart', { cart });
-};
-
-// eliminar producto
+//  eliminar producto del carrito
 export const deleteProductFromCart = async (req, res) => {
   const { cid, pid } = req.params;
 
   const cart = await Cart.findById(cid);
 
-  cart.products = cart.products.filter(p => p.product.toString() !== pid);
+  cart.products = cart.products.filter(
+    p => p.product.toString() !== pid
+  );
 
   await cart.save();
-  res.json({ status: 'success' });
+
+  res.json({ status: "success", message: "Producto eliminado" });
 };
 
-// actualizar carrito completo
+//  actualizar carrito completo
 export const updateCart = async (req, res) => {
-  const cart = await Cart.findById(req.params.cid);
+  const { cid } = req.params;
 
-  cart.products = req.body.products;
+  const updated = await Cart.findByIdAndUpdate(
+    cid,
+    { products: req.body.products },
+    { new: true }
+  );
 
-  await cart.save();
-  res.json({ status: 'success' });
+  res.json({ status: "success", payload: updated });
 };
 
-// actualizar cantidad
+//  actualizar SOLO cantidad
 export const updateProductQuantity = async (req, res) => {
   const { cid, pid } = req.params;
+  const { quantity } = req.body;
 
   const cart = await Cart.findById(cid);
 
-  const product = cart.products.find(p => p.product.toString() === pid);
+  const product = cart.products.find(
+    p => p.product.toString() === pid
+  );
 
-  if (product) {
-    product.quantity = req.body.quantity;
-  }
+  if (product) product.quantity = quantity;
 
   await cart.save();
-  res.json({ status: 'success' });
+
+  res.json({ status: "success", message: "Cantidad actualizada" });
 };
 
-// vaciar carrito
+//  vaciar carrito
 export const clearCart = async (req, res) => {
-  const cart = await Cart.findById(req.params.cid);
+  const { cid } = req.params;
 
-  cart.products = [];
+  await Cart.findByIdAndUpdate(cid, { products: [] });
 
-  await cart.save();
-  res.json({ status: 'success' });
+  res.json({ status: "success", message: "Carrito vaciado" });
 };

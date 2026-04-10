@@ -5,7 +5,7 @@ const cartSchema = new mongoose.Schema({
     {
       product: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: 'products'
+        ref: 'Product'
       },
       quantity: {
         type: Number,
@@ -15,4 +15,4 @@ const cartSchema = new mongoose.Schema({
   ]
 });
 
-export default mongoose.model('carts', cartSchema);
+export default mongoose.model('Cart', cartSchema);
